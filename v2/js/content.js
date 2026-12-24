@@ -13,14 +13,15 @@ window.CONTENT = {
   ],
   stops: [
     { city: 0, place: 'common', title: 'Common Room', role: 'Technical Product Manager', when: 'Jan 2025 to present', year: 2026,
-      // one paragraph, as Samarth asked. Same text as PR 2; he has not signed off on the final version yet
+      // one paragraph plus the last line on its own, as Samarth asked. Same text as PR 2; he has not signed off on the final version yet
       approved: true,
-      text: 'I started as an engineer on the integrations team, connecting Common Room to apps like Reddit, LinkedIn, Luma and the CRMs. Now I am a product manager. I write less code and talk to more customers. I lead projects end to end, from customer discovery calls to coordinating with different teams across the company, so that the product delivers, makes our customers happy and brings business value. For a company called Common Room, my job is very remote.',
+      text: 'I started as an engineer on the integrations team, connecting Common Room to apps like Reddit, LinkedIn, Luma and the CRMs. Now I am a product manager. I write less code and talk to more customers. I lead projects end to end, from customer discovery calls to coordinating with different teams across the company, so that the product delivers, makes our customers happy and brings business value.',
+      note: 'For a company called Common Room, my job is very remote.',
       result: 'Salesforce setup cut from 2 hours to 45 minutes, for 947 customers', banner: 'Mission in progress' },
     { city: 0, place: 'bar', title: 'Brooklyn', role: 'Outside of work', when: 'Now', year: 2026,
       text: 'Outside of work, you\u2019d probably find me watching or playing football (the real one), listening to or playing rock music on my guitar, or at some of my favorite dive bars in Brooklyn.' },
     { city: 0, place: 'deepscribe', title: 'DeepScribe', role: 'Full-Stack and ML Infra Engineer', when: 'Dec 2022 to Jan 2025', year: 2023,
-      points: ['Ambient AI that takes the heavy lifting out of note-taking for doctors', 'Rebuilt ML deployment and DevOps', 'Made releases 3x faster'],
+      points: ['Worked on ambient AI that took the heavy lifting out of note-taking for doctors', 'Rebuilt ML deployment and DevOps', 'Made releases 3x faster'],
       result: 'AI costs cut ~84% in 3 months' },
     { city: 0, place: 'oracle', title: 'Oracle', role: 'Software Engineer', when: 'Mar 2021 to Dec 2022', year: 2021,
       points: ['Kernel development on ADVM, the Dynamic Volume Management kernel driver', 'Resolved critical customer bugs for two Fortune 100 companies', 'Protected volume metadata from unauthorized I/O in Oracle DB\u2019s Linux kernel drivers'],
