@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Samarth Jain, Technical Product Manager</title>
+<meta name="description" content="Personal website of Samarth Jain">
+<meta name="theme-color" content="#15111f">
+<link rel="icon" href="favicon.ico">
+<link rel="preload" href="fonts/bungee-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<noscript><p class="noscript">The drive needs JavaScript. <a href="resume.html">Read the resume instead.</a></p></noscript>
+<a class="skip" href="resume.html">Skip to resume</a>
+
+<canvas id="world" aria-hidden="true"></canvas>
+
+<header id="title">
+  <div class="panels" aria-hidden="true"><canvas></canvas><canvas></canvas><canvas></canvas><canvas></canvas><canvas></canvas></div>
+  <div class="name">
+    <h1>Samarth<br>Jain</h1>
+    <p class="role">Technical Product Manager at Common Room</p>
+    <button id="start" type="button">Start driving</button>
+    <p class="how"><span class="desk">Or scroll. Or hold the right arrow key.</span><span class="touch">Or swipe up.</span></p>
+  </div>
+</header>
+
+<div id="hud">
+  <div class="stars" id="stars" role="img" aria-label="0 of 5 cities cleared"></div>
+  <p class="year" id="year">2016</p>
+  <p class="city" id="city">Delhi</p>
+</div>
+
+<main id="cards"></main>
+
+<div id="passed" aria-live="polite"><p class="big"></p><p class="what"></p></div>
+
+<nav id="map" aria-label="Cities">
+  <svg viewBox="0 0 260 120" aria-hidden="true"><path class="river" d="M-10 96C50 70 70 118 130 100S220 60 275 84V130H-10Z"/><g class="blocks"></g><path class="road" d="M26 84C60 84 48 34 84 34S108 78 138 78 156 30 184 34 206 74 234 60"/><path class="done" d="M26 84C60 84 48 34 84 34S108 78 138 78 156 30 184 34 206 74 234 60"/><path class="me" d="M0 -9L7 7L0 3L-7 7Z"/></svg>
+</nav>
+
+<div id="controls">
+  <button id="phoneBtn" type="button">Phone</button>
+  <button id="next" type="button">Next stop</button>
+</div>
+
+<dialog id="phone" aria-label="Phone">
+  <div class="screen">
+    <div class="bar"><button id="back" type="button" hidden>Back</button><strong id="appName">Phone</strong><button id="hang" type="button">Close</button></div>
+    <div class="app" id="home"></div>
+  </div>
+</dialog>
+
+<div id="fade"></div>
+<div id="track" aria-hidden="true"></div>
+<script src="js/world.js"></script>
+<script src="js/content.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

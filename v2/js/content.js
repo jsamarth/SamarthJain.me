@@ -1,0 +1,50 @@
+/* All wording lives here.
+   PLACEHOLDER: lines are lifted from the old site or the resume until Samarth supplies the final copy.
+   Stops marked `fresh` are new drafts written from his notes. */
+window.CONTENT = {
+  draft: true,
+  cities: [
+    { name: 'Delhi', from: 2016 },
+    { name: 'Urbana-Champaign', from: 2016 },
+    { name: 'Lausanne', from: 2019 },
+    { name: 'Berlin', from: 2019 },
+    { name: 'New York', from: 2021 },
+  ],
+  stops: [
+    { city: 0, place: 'hack', title: 'AngelHack Delhi', role: 'Campaign', when: 'June 2016', year: 2016,
+      points: ['Data visualization of the public sentiment of the 2016 POTUS candidates', 'Interactive graphs built with my team on the Twitter Rest API', 'Python, Flask, HPE Haven OnDemand API'],
+      result: 'Won the Twitter prize', link: ['Code', 'https://github.com/CoderswadiParty/Campaign'] },
+    { city: 1, place: 'campus', title: 'University of Illinois', role: 'B.S. Computer Engineering', when: 'Aug 2016 to Dec 2020', year: 2018,
+      points: ['Built a simple kernel inspired by Linux on x86, in a team', 'Optimized convolution operations on a CUDA GPU', 'Tuned a self-driving car in simulation from roughly 50 mph to 71 mph'],
+      result: 'Computer Engineering degree' },
+    { city: 1, place: 'garage', title: 'Side missions', role: 'Projects', when: '2018 to 2020', year: 2018,
+      list: [['Multi-effect guitar pedal board on FPGA', 'https://github.com/jsamarth/GuitarPedalBoard'], ['Simple blockchain with Nakamoto consensus', 'https://github.com/jsamarth/Blockchain'], ['ConvNet on CUDA for NVIDIA GPUs', 'https://github.com/jsamarth/CUDA-CNN-Layer-Project'], ['Data visualization of the Federer-Nadal rivalry', 'https://github.com/jsamarth/Fed-Rafa-rivalry'], ['Traffic simulation for autonomous vehicles', 'https://github.com/jsamarth/Deep-Traffic-Optimizations'], ['Linux-inspired simplistic kernel', 'https://github.com/jsamarth/linux-inspired-simplistic-kernel']],
+      result: 'Six side projects' },
+    { city: 2, place: 'epfl', title: 'EPFL', role: 'Gap year', when: 'Spring 2019', year: 2019,
+      points: ['Took a gap year to study at Ecole Polytechnique Fédérale de Lausanne', 'Lakeside views from my university town', 'A trip to Ticino, the Italian part of Switzerland'],
+      result: 'A semester in Switzerland', photos: ['7', '6'] },
+    { city: 3, place: 'amazon', title: 'Amazon Berlin', role: 'Software Developer Intern', when: 'Aug 2019 to Dec 2019', year: 2019,
+      points: ['Part of the Amazon Gifting team', 'Reranked products in the catalog with Map-Reduce, on Apache Spark in Java', 'A/B tested in France, Germany and the UK'],
+      result: '3% increase in sales in the experimental group' },
+    { city: 4, place: 'oracle', title: 'Oracle', role: 'Software Engineer', when: 'Mar 2021 to Dec 2022', year: 2021,
+      points: ['Kernel development on ADVM, the Dynamic Volume Management kernel driver', 'Resolved critical customer bugs for two Fortune 100 companies', 'Protected volume metadata from unauthorized I/O in Oracle DB\u2019s Linux kernel drivers'],
+      result: 'CI/CD pipeline for 100+ engineers' },
+    { city: 4, place: 'deepscribe', title: 'DeepScribe', role: 'Full-Stack and ML Infra Engineer', when: 'Dec 2022 to Jan 2025', year: 2023,
+      points: ['Ambient AI that takes the heavy lifting out of note-taking for doctors', 'Rebuilt ML deployment and DevOps', 'Made releases 3x faster'],
+      result: 'AI costs cut ~84% in 3 months' },
+    { city: 4, place: 'common', title: 'Common Room', role: 'Technical Product Manager', when: 'Jan 2025 to present', year: 2026,
+      // written from Samarth's own notes (24 Dec 2026), waiting for his edits
+      fresh: true,
+      points: ['I started as an engineer on the integrations team, connecting Common Room to apps like Reddit, LinkedIn, Luma and the CRMs', 'Now I am a product manager. I write less code and talk to more customers', 'I lead projects end to end, from discovery calls to working with support after launch'],
+      note: 'For a company called Common Room, my job is very remote.',
+      result: 'Salesforce setup cut from 2 hours to 45 minutes, for 947 customers', banner: 'Mission in progress' },
+    { city: 4, place: 'bar', title: 'Brooklyn', role: 'Contact', when: 'Outside of work', year: 2026, last: true,
+      text: 'Outside of work, you\u2019d probably find me watching or playing football (the real one), listening to or playing rock music on my guitar, or at some of my favorite dive bars in Brooklyn.',
+      actions: [['Email me', 'mailto:hey@samarthjain.me'], ['LinkedIn', 'https://www.linkedin.com/in/jsamarth'], ['GitHub', 'https://www.github.com/jsamarth'], ['Resume', 'resume.html']] },
+  ],
+  photos: [
+    ['4', 'Venice Beach in LA, 2017'], ['1', 'Himalayan waterfalls, 2017'], ['altgeld', 'Altgeld Hall in Urbana, Illinois, 2019'], ['newyorkskyline', 'Midtown skyline from Central Park, 2021'], ['2', 'Mary Avenue Bridge in Cupertino, 2017'], ['6', 'Ticino, Switzerland, 2019'], ['7', 'Lugano, Switzerland, 2019'], ['8', 'Lausanne, 2019'], ['berlin2', 'The Berlin street where my Amazon office was, 2019'], ['painting1', 'Childhood painting, 2008'], ['painting2', 'Childhood painting, 2008'],
+  ],
+  radio: [['Samarth FM', '1FT2tGus3qaRvpn0AsMGKb'], ['Second station', '744nMh6CNtQFcPqjWVBxwg']],
+  contact: [['Email', 'hey@samarthjain.me', 'mailto:hey@samarthjain.me'], ['LinkedIn', 'jsamarth', 'https://www.linkedin.com/in/jsamarth'], ['GitHub', 'jsamarth', 'https://www.github.com/jsamarth'], ['Instagram', 'samarthj_27', 'https://www.instagram.com/samarthj_27']],
+};
