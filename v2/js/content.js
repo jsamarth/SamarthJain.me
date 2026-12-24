@@ -63,5 +63,5 @@ window.CONTENT = {
   // No email address or phone number belongs in this file or anywhere else in the site: the repo is public.
   // form.endpoint is the URL of the form service. Empty means messages cannot be sent yet.
   form: { endpoint: '', topics: ['Hire me', 'Get a drink', 'Something else'] },
-  contact: [['LinkedIn', 'jsamarth', 'https://www.linkedin.com/in/jsamarth'], ['GitHub', 'jsamarth', 'https://www.github.com/jsamarth'], ['Instagram', 'samarthj_27', 'https://www.instagram.com/samarthj_27']],
+  contact: [['LinkedIn', 'jsamarth', 'https://www.linkedin.com/in/jsamarth'], ['GitHub', 'jsamarth', 'https://www.github.com/jsamarth'], ['Instagram', 'samarthjjjjj', 'https://www.instagram.com/samarthjjjjj']],
 };
