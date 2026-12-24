@@ -35,13 +35,14 @@
     zones = []; stops = []; tunnels = []; let x = 0;
     const gap = phoneView ? 1050 : 1350, T = vw + 760;
     C.cities.forEach((ct, i) => {
-      const mine = C.stops.filter((q) => q.city === i), view = i === 0 ? 0.62 * vw + 180 : i === 3 ? 330 + vw * 0.5 : 0, wide = phoneView ? 420 : 620;
-      const first = view ? view + wide / 2 + 260 : 420 + carX;
-      const local = mine.map((q, n) => ({ x: first + n * gap + (q.last ? 900 : 0), sprite: W.PLACES[q.place] }));
-      const end = local[local.length - 1].x, len = end + (i === C.cities.length - 1 ? vw : vw - carX + 50);
-      // a vista is a gap in the street where a landmark shows; mid layer moves at 0.42 of the road
-      const at = i === 4 ? end - 260 - 420 : view, vc = at + (i === 4 ? 0 : 0), vista = at ? { x: at, w: i === 4 ? 780 : wide, mid: vc * 0.42 } : null;
-      zones.push(Object.assign(W.buildZone(i, len, local, vw, vista), { x0: x }));
+      const mine = C.stops.filter((q) => q.city === i), start = i === 0, finish = i === C.cities.length - 1, wide = phoneView ? 420 : 620;
+      // a vista is a gap in the street where a landmark shows: the gate and bridge before a stop, India Gate at the end
+      let first = start ? carX + (phoneView ? 720 : 900) : 420 + carX, vista = null, at = 0, n = 0;
+      if (ct.art === 3) { const v = 330 + vw * 0.5; first = v + wide / 2 + 260; vista = { x: v, w: wide, mid: v * 0.42 }; }
+      const local = mine.map((q) => { at = n++ ? at + gap + (q.place === 'bar' ? 900 : 0) : first; if (q.place === 'bar') vista = { x: at - 680, w: 780, mid: (at - 680) * 0.42 }; return { x: at, sprite: W.PLACES[q.place] }; });
+      if (finish) { const off = phoneView ? 150 : 300; vista = { x: at + 130, w: 980, mid: (at - carX + vw / 2) * 0.42 + carX + off - vw / 2 }; }
+      const len = at + (finish ? vw : vw - carX + 50);
+      zones.push(Object.assign(W.buildZone(ct.art, len, local, vw, vista, start, finish), { x0: x }));
       mine.forEach((q, n) => stops.push({ x: x + local[n].x, data: q }));
       x += len;
       if (i < C.cities.length - 1) { tunnels.push({ x, w: T, mid: x + T / 2, to: i + 1 }); x += T; }
@@ -68,7 +69,7 @@
       const ly = Math.max(top + 40, -560); for (let q = 120; q < t.w; q += 330) { const a = X + q; if (a < -220 || a > vw + 60) continue; H.box(c, a, ly, 150, 13, '#ffdf9a', 3); const g = c.createLinearGradient(0, ly, 0, 0); g.addColorStop(0, 'rgba(255,200,110,.3)'); g.addColorStop(1, 'rgba(255,200,110,0)'); c.fillStyle = g; c.beginPath(); c.moveTo(a, ly + 13); c.lineTo(a + 150, ly + 13); c.lineTo(a + 260, 0); c.lineTo(a - 110, 0); c.fill(); }
       const size = Math.min(150, (vw * 0.86) / (name.length * 0.72)), y = Math.max(-330, top + 200), mid = X + t.w / 2;
       H.label(c, name.toUpperCase(), mid + 5, y + 6, size, W.INK); H.label(c, name.toUpperCase(), mid, y, size, '#fff');
-      H.label(c, String(C.cities[t.to].from), mid, y + size * 0.86, size * 0.5, '#ffb81f');
+      H.label(c, C.cities[t.to].when.toUpperCase(), mid, y + size * 0.86, size * 0.5, '#ffb81f');
       [[X - 34, 1], [X + t.w - 34, -1]].forEach(([a]) => { H.box(c, a, top - 10, 68, h + 10, '#8d8797', 5); H.shade(c, a + 40, top, 26, h, 0.3); for (let q = -60; q > top; q -= 120) H.box(c, a, q, 68, 5, 'rgba(21,17,31,.35)'); });
     });
   }
@@ -105,8 +106,8 @@
   function ui(L, z) {
     const y = scrollY, title = $('#title'), out = clamp(y / (innerHeight * 0.75), 0, 1); title.style.setProperty('--out', out); title.classList.toggle('gone', out >= 1); document.body.classList.toggle('driving', out > 0.6);
     const s = L.s, i = s.stop, d = C.stops[i]; let card = -1, win = -1;
-    if (s.type === 'stop') { if (d.last || L.t < 0.7) card = i; else win = i; }
-    else { if (L.t > 0.9) card = i; if (i > 0 && L.t < 0.26) win = i - 1; }
+    if (s.type === 'stop') { if (!d.result || L.t < 0.7) card = i; else win = i; }
+    else { if (L.t > 0.9) card = i; if (i > 0 && L.t < 0.26 && C.stops[i - 1].result) win = i - 1; }
     active = card;
     const key = card + '/' + win; if (key !== shown) { shown = key; cards.forEach((c, n) => { c.classList.toggle('on', n === card); c.inert = n !== card; }); const p = $('#passed'); p.classList.toggle('on', win >= 0); if (win >= 0) { p.firstChild.textContent = C.stops[win].banner || 'Mission passed'; p.lastChild.textContent = C.stops[win].result; p.classList.toggle('live', !!C.stops[win].banner); } }
     if (card >= 0) { const t = s.type === 'stop' ? L.t : 0; cards[card].querySelectorAll('.goals li').forEach((li, n) => li.classList.toggle('ok', t > 0.12 + n * 0.14)); }
@@ -149,6 +150,7 @@
   function show(name, node, from) { $('#appName').textContent = name; $('#back').hidden = !from; backTo = from || ''; home.replaceChildren(node); home.scrollTop = 0; }
   function menu() { const g = el('div', 'icons'); Object.keys(apps).forEach((n) => { const b = el('button', 'icon ' + n.toLowerCase(), n); b.type = 'button'; b.onclick = () => show(n, apps[n](), 'Phone'); g.append(b); }); g.append(link('Resume', 'resume.html', 'icon resume')); show('Phone', g); }
   $('#phoneBtn').onclick = () => { auto = null; menu(); phone.showModal(); };
+  $('#contact').onclick = () => { auto = null; show('Contacts', apps.Contacts(), 'Phone'); phone.showModal(); };
   $('#hang').onclick = () => phone.close(); $('#back').onclick = () => (backTo === 'Photos' ? show('Photos', apps.Photos(), 'Phone') : menu());
   phone.addEventListener('click', (e) => { if (e.target === phone) phone.close(); }); phone.addEventListener('close', () => home.replaceChildren());
 
@@ -156,7 +158,7 @@
   function drawPanels() {
     document.querySelectorAll('.panels canvas').forEach((cv, i) => { const w = cv.clientWidth, h = cv.clientHeight; if (!w) return; const d = Math.min(devicePixelRatio || 1, 2); cv.width = w * d; cv.height = h * d;
       const tall = phoneView ? 620 : 860, kk = (h * d) / tall, pw = w * d / kk, z = zones[i], s = stops.filter((q) => q.data.city === i)[0], ground = tall - (phoneView ? 190 : 215);
-      const own = Object.assign({}, z); W.render({ ctx: cv.getContext('2d'), W: cv.width, H: cv.height, k: kk, groundY: ground, zone: own, cam: s.x - z.x0 - pw / 2 + [0, -60, 40, 0, 0][i], vw: pw, time: 3 + i, car: i === 4 ? { x: pw * 0.5, paint: PAINTS[0], roll: 0 } : null }); });
+      const own = Object.assign({}, z); W.render({ ctx: cv.getContext('2d'), W: cv.width, H: cv.height, k: kk, groundY: ground, zone: own, cam: s.x - z.x0 - pw / 2 + [0, 0, 40, -60, -60][i], vw: pw, time: 3 + i, car: i === 4 ? { x: pw * 0.5, paint: PAINTS[0], roll: 0 } : null }); });
   }
 
   let timer; addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(() => { if (innerWidth === laidW && Math.abs(canvas.clientHeight - laidH) < 120) return; const at = total ? scrollY / total : 0; layout(); scrollTo(0, at * total); cam = locate(scrollY).cam; }, 150); });

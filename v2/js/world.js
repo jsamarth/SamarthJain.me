@@ -205,6 +205,8 @@
     }),
   };
 
+  const chai = sprite(230, 210, (c) => { box(c, -90, -74, 180, 74, '#2f8f83', 5); for (let i = 0; i < 5; i++) box(c, -76 + i * 33, -62, 22, 50, '#3fae9e'); line(c, [[-84, -74], [-84, -160]], INK, 6); line(c, [[84, -74], [84, -160]], INK, 6); for (let i = 0; i < 8; i++) poly(c, [[-104 + i * 26, -178], [-78 + i * 26, -178], [-80 + i * 26, -144], [-106 + i * 26, -144]], i % 2 ? '#f6ead2' : '#d6413b', 3); poly(c, [[-24, -74], [-30, -100], [10, -100], [4, -74]], '#c9ced6', 4); label(c, 'CHAI', 0, -36, 36, '#ffd166'); });
+
   /* ---------- places the car stops at ---------- */
   const PLACES = {
     hack: building({ w: 380, floors: 3, wall: '#e6a15e', trim: '#b5532f', win: 'arch', balcony: true, shop: 'ANGELHACK DELHI', shopCol: '#2f8f83', signCol: '#1f5f63', roof: 'dish', seed: 5, glass: '#2f5a63' }),
@@ -230,6 +232,7 @@
     oracle: building({ w: 360, floors: 5, wall: '#5b2f52', trim: '#2a1c3f', shop: 'ORACLE', shopCol: '#d6413b', signCol: '#1a1433', signText: '#ff8f7a', roof: 'tank', night: true, seed: 21 }),
     deepscribe: building({ w: 330, floors: 4, wall: '#2f4f6e', trim: '#1b2a4a', shop: 'DEEPSCRIBE', shopCol: '#2f8f83', signCol: '#10223a', signText: '#7ee0c4', roof: 'dish', night: true, seed: 33 }),
     common: building({ w: 400, floors: 5, wall: '#4a3a86', trim: '#231b4d', shop: 'COMMON ROOM', shopCol: '#8a5cf0', signCol: '#170f38', signText: '#ffd166', roof: 'tank', night: true, seed: 44 }),
+    home: chai,
     bar: sprite(470, 330, (c) => {
       box(c, -200, -230, 400, 230, '#6e2f3a', 5); for (let y = -218; y < -100; y += 15) line(c, [[-196, y], [196, y]], 'rgba(21,17,31,.22)', 2); box(c, -212, -242, 424, 18, '#2a1530', 5);
       box(c, -176, -104, 150, 74, '#ffb84d', 5); box(c, 28, -104, 148, 74, '#ffb84d', 5); box(c, -20, -100, 40, 100, '#1a1024', 4);
@@ -273,7 +276,6 @@
 
   const cow = sprite(170, 120, (c) => { box(c, -48, -84, 92, 46, '#f4ede0', 5); disc(c, -18, -66, 15, '#8a5a3c'); disc(c, 22, -56, 11, '#8a5a3c'); [-40, -24, 24, 36].forEach((x) => box(c, x, -40, 9, 40, '#f4ede0', 4)); poly(c, [[-48, -80], [-76, -92], [-82, -64], [-60, -58], [-46, -64]], '#f4ede0', 5); line(c, [[-66, -92], [-74, -108]], '#d8c9a8', 5); line(c, [[-56, -90], [-52, -106]], '#d8c9a8', 5); disc(c, -68, -79, 3, INK); line(c, [[44, -80], [56, -46]], INK, 4); });
   const corn = sprite(300, 120, (c) => { const r = rng(8); for (let i = 0; i < 17; i++) { const x = -140 + i * 17.5, h = 84 + r() * 28; line(c, [[x, 0], [x, -h]], '#3f6b2a', 6); [0.35, 0.6, 0.82].forEach((t, k) => { const s = (i + k) % 2 ? 1 : -1; c.beginPath(); c.moveTo(x, -h * t); c.quadraticCurveTo(x + s * 14, -h * t - 26, x + s * 24, -h * t - 8); c.strokeStyle = k % 2 ? '#7fae3d' : '#5d8f30'; c.lineWidth = 6; c.stroke(); }); poly(c, [[x + 2, -h * 0.55], [x + 10, -h * 0.55 - 20], [x + 13, -h * 0.55]], '#f2c230', 2); line(c, [[x, -h], [x - 4, -h - 9]], '#e0b04a', 4); } });
-  const chai = sprite(230, 210, (c) => { box(c, -90, -74, 180, 74, '#2f8f83', 5); for (let i = 0; i < 5; i++) box(c, -76 + i * 33, -62, 22, 50, '#3fae9e'); line(c, [[-84, -74], [-84, -160]], INK, 6); line(c, [[84, -74], [84, -160]], INK, 6); for (let i = 0; i < 8; i++) poly(c, [[-104 + i * 26, -178], [-78 + i * 26, -178], [-80 + i * 26, -144], [-106 + i * 26, -144]], i % 2 ? '#f6ead2' : '#d6413b', 3); poly(c, [[-24, -74], [-30, -100], [10, -100], [4, -74]], '#c9ced6', 4); label(c, 'CHAI', 0, -36, 36, '#ffd166'); });
   const wurst = sprite(240, 210, (c) => { box(c, -100, -140, 200, 128, '#e9e2d0', 5); box(c, -84, -104, 130, 46, '#ffcf70', 4); box(c, -92, -58, 146, 9, '#8a5a38', 3); for (let i = 0; i < 8; i++) poly(c, [[-92 + i * 18, -124], [-74 + i * 18, -124], [-74 + i * 18, -100], [-92 + i * 18, -100]], i % 2 ? '#f6ead2' : '#d6413b', 2); box(c, -96, -190, 192, 40, '#d6413b', 4); label(c, 'CURRYWURST', 0, -169, 23, '#fff', 'Bungee', 176); wheel(c, -50, 15); wheel(c, 54, 15); });
   const mural = sprite(420, 160, (c) => { box(c, -205, -140, 410, 140, '#8b7f95', 5); c.save(); c.beginPath(); c.rect(-202, -137, 404, 134); c.clip(); poly(c, [[-205, 0], [-120, -140], [-40, -140], [-130, 0]], '#ff5da2'); poly(c, [[-110, 0], [-20, -140], [70, -140], [-20, 0]], '#39d8c8'); poly(c, [[0, 0], [90, -140], [180, -140], [90, 0]], '#ffd166'); disc(c, 160, -56, 40, '#e8573f', 5); disc(c, 148, -66, 5, INK); disc(c, 172, -66, 5, INK); c.restore(); label(c, 'WEITER!', -30, -70, 52, '#fff'); });
   const chalet = (s) => building({ w: 250, floors: 2, wall: '#e8d6b4', trim: '#7a4a30', roof: 'gable', roofCol: '#8a4630', balcony: true, seed: s, glass: '#3c5a6e' });
@@ -288,16 +290,17 @@
     { name: 'New York', sky: ['#070a22', '#22205c', '#8a357f'], sun: ['#fdf3d0', 0.72, -540, 40], ground: '#2b2546', side: '#4b4468', night: 1, bands: 'rgba(170,110,190,.16)', traffic: ['cab', 'cab', 'sedan', 'cab'] },
   ];
 
-  function buildZone(i, len, stops, viewW, vista) {
+  /* i picks the city's art; first and last say where it sits on the route. */
+  function buildZone(i, len, stops, viewW, vista, first, last) {
     const r = rng(100 + i), z = { far: [], mid: [], near: [], len, i }, half = viewW / 2 + 300;
     const put = (a, x, sp, y = 0, s = 1) => a.push({ x, sp, y, s });
     const busy = stops.map((s) => [s.x - (s.sprite.w / 2 + 30), s.x + s.sprite.w / 2 + 30]);
     if (vista) busy.push([vista.x - vista.w / 2, vista.x + vista.w / 2]);
     stops.forEach((s) => put(z.near, s.x, s.sprite));
     const fill = (mk, gap) => {
-      let x = i ? 50 : -120;
+      let x = first ? -120 : 50;
       while (x < len - 60) {
-        const sp = mk(r); const a = x, b = x + sp.w; const hit = busy.find((q) => b > q[0] && a < q[1]); if (i < 4 && b > len - 40) break;
+        const sp = mk(r); const a = x, b = x + sp.w; const hit = busy.find((q) => b > q[0] && a < q[1]); if (!last && b > len - 40) break;
         if (hit) { x = hit[1]; continue; }
         put(z.near, x + sp.w / 2, sp); x = b + gap[0] + r() * gap[1];
       }
@@ -307,7 +310,7 @@
     if (i === 0) {
       const A = [building({ w: 270, floors: 3, wall: '#dc7f4e', trim: '#8f3d28', win: 'arch', balcony: true, seed: 2, glass: '#3f4f56', roof: 'dish' }), building({ w: 220, floors: 2, wall: '#efc27a', trim: '#b5532f', win: 'arch', shop: 'SWEETS', shopCol: '#c2417a', signCol: '#7a234f', seed: 3 }), building({ w: 300, floors: 4, wall: '#c9647a', trim: '#7a2f4a', win: 'arch', balcony: true, shop: 'GUITARS', signCol: '#3b2350', shopCol: '#e0a030', seed: 7 }), chai, cow, tree('#6f9a4a', '#4c7438', 200, 5), tree('#8aa84e', '#587a38', 170, 9)];
       let k = 0; fill(() => A[(k++ * 3 + 5) % A.length], [18, 50]);
-      put(z.mid, vista.mid, L.indiaGate, -20); put(z.mid, vista.mid + 430, L.qutub);
+      put(z.mid, vista.mid, L.indiaGate, -20); put(z.mid, vista.mid - 400, L.qutub);
     } else if (i === 1) {
       const A = [corn, corn, tree('#7fb04a', '#4f7f35', 210, 4), corn, building({ w: 300, floors: 2, wall: '#a5492f', trim: '#e9dcc0', roof: 'pitch', roofCol: '#54606b', seed: 6 }), corn, L.barn, tree('#94b84c', '#5f8a38', 180, 12)];
       let k = 0; fill(() => A[k++ % A.length], [4, 26]);
