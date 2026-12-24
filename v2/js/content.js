@@ -1,6 +1,6 @@
 /* All wording lives here.
    PLACEHOLDER: lines are lifted from the old site or the resume until Samarth supplies the final copy.
-   Stops marked `fresh` are new drafts written from his notes. */
+   Stops marked `approved` have his final wording and lose the placeholder tag. */
 window.CONTENT = {
   draft: true,
   cities: [
@@ -33,8 +33,8 @@ window.CONTENT = {
       points: ['Ambient AI that takes the heavy lifting out of note-taking for doctors', 'Rebuilt ML deployment and DevOps', 'Made releases 3x faster'],
       result: 'AI costs cut ~84% in 3 months' },
     { city: 4, place: 'common', title: 'Common Room', role: 'Technical Product Manager', when: 'Jan 2025 to present', year: 2026,
-      // written from Samarth's own notes (24 Dec 2026), waiting for his edits
-      fresh: true,
+      // wording approved by Samarth, 24 Dec 2026
+      approved: true,
       points: ['I started as an engineer on the integrations team, connecting Common Room to apps like Reddit, LinkedIn, Luma and the CRMs', 'Now I am a product manager. I write less code and talk to more customers', 'I lead projects end to end, from discovery calls to working with support after launch'],
       note: 'For a company called Common Room, my job is very remote.',
       result: 'Salesforce setup cut from 2 hours to 45 minutes, for 947 customers', banner: 'Mission in progress' },

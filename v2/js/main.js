@@ -12,7 +12,7 @@
   const link = (text, href, cls) => { const a = el('a', cls, text); a.href = href; if (/^http/.test(href)) { a.target = '_blank'; a.rel = 'noopener'; } return a; };
   const cards = C.stops.map((s) => {
     const a = el('article', 'card'); a.setAttribute('aria-label', s.title);
-    const top = el('div', 'top'); top.append(el('span', 'when', s.when)); if (C.draft) top.append(el('span', 'draft', s.fresh ? 'New draft' : 'Placeholder text')); a.append(top);
+    const top = el('div', 'top'); top.append(el('span', 'when', s.when)); if (C.draft && !s.approved) top.append(el('span', 'draft', 'Placeholder text')); a.append(top);
     a.append(el('h2', '', s.title), el('p', 'job', s.role));
     if (s.points) { const u = el('ul', 'goals'); s.points.forEach((p) => u.append(el('li', '', p))); a.append(u); }
     if (s.list) { const u = el('ul', 'sides'); s.list.forEach((p) => { const li = el('li'); li.append(link(p[0], p[1])); u.append(li); }); a.append(u); }
