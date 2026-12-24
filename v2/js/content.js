@@ -31,7 +31,7 @@ window.CONTENT = {
       result: '3% increase in sales in the experimental group' },
     { city: 2, place: 'epfl', title: 'EPFL', role: 'Gap year', when: 'Spring 2019', year: 2019,
       points: ['Took a gap year to study at Ecole Polytechnique Fédérale de Lausanne', 'Lakeside views from my university town', 'A trip to Ticino, the Italian part of Switzerland'],
-      result: 'A semester in Switzerland', photos: ['7', '6'] },
+      result: 'A semester in Switzerland' },
     { city: 3, place: 'garage', title: 'Side missions', role: 'Projects', when: '2018 to 2020', year: 2018,
       list: [['Multi-effect guitar pedal board on FPGA', 'https://github.com/jsamarth/GuitarPedalBoard'], ['Simple blockchain with Nakamoto consensus', 'https://github.com/jsamarth/Blockchain'], ['ConvNet on CUDA for NVIDIA GPUs', 'https://github.com/jsamarth/CUDA-CNN-Layer-Project'], ['Data visualization of the Federer-Nadal rivalry', 'https://github.com/jsamarth/Fed-Rafa-rivalry'], ['Traffic simulation for autonomous vehicles', 'https://github.com/jsamarth/Deep-Traffic-Optimizations'], ['Linux-inspired simplistic kernel', 'https://github.com/jsamarth/linux-inspired-simplistic-kernel']],
       result: 'Six side projects' },
@@ -41,13 +41,27 @@ window.CONTENT = {
     { city: 4, place: 'hack', title: 'AngelHack Delhi', role: 'Campaign', when: 'June 2016', year: 2016,
       points: ['Data visualization of the public sentiment of the 2016 POTUS candidates', 'Interactive graphs built with my team on the Twitter Rest API', 'Python, Flask, HPE Haven OnDemand API'],
       result: 'Won the Twitter prize', link: ['Code', 'https://github.com/CoderswadiParty/Campaign'] },
-    { city: 4, place: 'home', title: 'Drop a hello', role: 'Contact', when: 'Delhi', year: 2016, last: true,
+    { city: 4, place: 'wall', title: 'Two paintings', role: 'Childhood', when: '2008', year: 2008, art: ['painting1', 'painting2'],
+      text: 'I painted these when I used to be interested in art, back in 2008.' },
+    { city: 4, place: 'home', title: 'Drop a hello', role: 'Contact', when: 'Delhi', year: 2008, last: true,
       text: 'I hail from Delhi, India!',
-      actions: [['Email me', 'mailto:hey@samarthjain.me'], ['LinkedIn', 'https://www.linkedin.com/in/jsamarth'], ['GitHub', 'https://www.github.com/jsamarth'], ['Resume', 'resume.html']] },
+      actions: [['Hire me', 'form:Hire me'], ['Get a drink', 'form:Get a drink'], ['Hear my music', 'app:Radio'], ['Resume', 'resume.html']] },
   ],
+  // billboards shown on the road after each stop: [photo, short caption]
+  boards: {
+    bar: [['newyorkskyline', 'Midtown from Central Park, 2021']],
+    amazon: [['berlin2', 'Berlin, 2019']],
+    epfl: [['8', 'Lausanne, 2019'], ['7', 'Lugano, 2019'], ['6', 'Ticino, 2019']],
+    garage: [['altgeld', 'Altgeld Hall, 2019']],
+    campus: [['4', 'Venice Beach, LA, 2017'], ['2', 'Cupertino, 2017']],
+    hack: [['1', 'Himalayan waterfalls, 2017']],
+  },
   photos: [
     ['4', 'Venice Beach in LA, 2017'], ['1', 'Himalayan waterfalls, 2017'], ['altgeld', 'Altgeld Hall in Urbana, Illinois, 2019'], ['newyorkskyline', 'Midtown skyline from Central Park, 2021'], ['2', 'Mary Avenue Bridge in Cupertino, 2017'], ['6', 'Ticino, Switzerland, 2019'], ['7', 'Lugano, Switzerland, 2019'], ['8', 'Lausanne, 2019'], ['berlin2', 'The Berlin street where my Amazon office was, 2019'], ['painting1', 'Childhood painting, 2008'], ['painting2', 'Childhood painting, 2008'],
   ],
   radio: [['Samarth FM', '1FT2tGus3qaRvpn0AsMGKb'], ['Second station', '744nMh6CNtQFcPqjWVBxwg']],
-  contact: [['Email', 'hey@samarthjain.me', 'mailto:hey@samarthjain.me'], ['LinkedIn', 'jsamarth', 'https://www.linkedin.com/in/jsamarth'], ['GitHub', 'jsamarth', 'https://www.github.com/jsamarth'], ['Instagram', 'samarthj_27', 'https://www.instagram.com/samarthj_27']],
+  // No email address or phone number belongs in this file or anywhere else in the site: the repo is public.
+  // form.endpoint is the URL of the form service. Empty means messages cannot be sent yet.
+  form: { endpoint: '', topics: ['Hire me', 'Get a drink', 'Something else'] },
+  contact: [['LinkedIn', 'jsamarth', 'https://www.linkedin.com/in/jsamarth'], ['GitHub', 'jsamarth', 'https://www.github.com/jsamarth'], ['Instagram', 'samarthj_27', 'https://www.instagram.com/samarthj_27']],
 };

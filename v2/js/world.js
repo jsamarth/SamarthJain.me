@@ -243,6 +243,26 @@
     }),
   };
 
+  /* ---------- Samarth's photos and paintings ---------- */
+  const caption = (c, s, y, w) => { c.font = '600 27px "Barlow Condensed", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = INK; c.fillText(s, 0, y, w); };
+  const picture = (c, im, x, y, w, h) => { box(c, x, y, w, h, '#cfd3dc'); if (im && im.naturalWidth) { c.imageSmoothingQuality = 'high'; c.drawImage(im, x, y, w, h); } box(c, x, y, w, h, null, 4); };
+  /* roadside billboard, sized to the photo's own proportions */
+  function billboard(im, text, night) {
+    const ar = im.naturalWidth / im.naturalHeight || 1, w = ar > 1 ? 400 : 300, h = Math.min(400, w / ar), pw = h * ar, W0 = Math.max(pw, 270) + 28, base = 76;
+    return sprite(W0 + 20, base + h + 96, (c) => {
+      [-W0 / 2 + 36, W0 / 2 - 48].forEach((x) => box(c, x, -base - 10, 13, base + 10, '#6b6778', 4));
+      box(c, -W0 / 2, -base - h - 60, W0, h + 60, '#fff8e8', 5); picture(c, im, -pw / 2, -base - h - 47, pw, h); caption(c, text, -base - 23, W0 - 24);
+      for (let x = -W0 / 4; x < W0 / 2; x += W0 / 2) { line(c, [[x, -base - h - 60], [x, -base - h - 78], [x + 16, -base - h - 82]], INK, 5); box(c, x + 8, -base - h - 86, 26, 10, night ? '#ffe08a' : '#cfd3dc', 3); }
+    });
+  }
+  /* a wall with the two paintings hung side by side */
+  function wall(ims) {
+    return sprite(720, 330, (c) => {
+      box(c, -350, -300, 700, 300, '#f0c987', 5); shade(c, 250, -298, 98, 296, 0.1); box(c, -362, -314, 724, 20, '#b5532f', 5); box(c, -350, -26, 700, 26, '#b5532f', 4);
+      ims.forEach((im, i) => { const x = -330 + i * 338, w = 322, h = w * (im.naturalHeight / im.naturalWidth || 0.71); box(c, x, -276, w, h + 16, '#7a4a30', 5); picture(c, im, x + 9, -267, w - 18, h - 2); });
+    });
+  }
+
   /* ---------- vehicles ---------- */
   const wheel = (c, x, r) => { disc(c, x, -r, r, '#1b1824', 4); disc(c, x, -r, r * 0.5, '#aab', 3); };
   const V = {
@@ -291,11 +311,12 @@
   ];
 
   /* i picks the city's art; first and last say where it sits on the route. */
-  function buildZone(i, len, stops, viewW, vista, first, last) {
+  function buildZone(i, len, stops, viewW, vista, first, last, boards = []) {
     const r = rng(100 + i), z = { far: [], mid: [], near: [], len, i }, half = viewW / 2 + 300;
     const put = (a, x, sp, y = 0, s = 1) => a.push({ x, sp, y, s });
     const busy = stops.map((s) => [s.x - (s.sprite.w / 2 + 30), s.x + s.sprite.w / 2 + 30]);
     if (vista) busy.push([vista.x - vista.w / 2, vista.x + vista.w / 2]);
+    boards.forEach((b) => { busy.push([b.x - b.sprite.w / 2 - 20, b.x + b.sprite.w / 2 + 20]); put(z.near, b.x, b.sprite); });
     stops.forEach((s) => put(z.near, s.x, s.sprite));
     const fill = (mk, gap) => {
       let x = first ? -120 : 50;
@@ -334,7 +355,7 @@
     const farEnd = len * 0.12 + half;
     let x = -half;
     while (x < farEnd) { const w = 60 + r() * 110, h = 80 + r() * 190; z.far.push([x, w, h, r()]); x += w * (i === 4 ? 0.86 : i === 1 ? 1.1 : 0.95); }
-    z.lamps = []; for (let q = 260; q < len; q += 620) if (!stops.some((s) => Math.abs(s.x - q) < 130)) z.lamps.push(q);
+    z.lamps = []; for (let q = 260; q < len; q += 620) if (!stops.some((s) => Math.abs(s.x - q) < (s.art ? 420 : 130)) && !boards.some((b) => Math.abs(b.x - q) < b.sprite.w / 2 + 50)) z.lamps.push(q);
     z.lamp = lamp(Z[i].night ? '#ffe08a' : '#cfd3dc');
     z.sign = roadSign;
     return z;
@@ -396,5 +417,5 @@
 
   function prewarm(z, k) { const c = document.createElement('canvas').getContext('2d'); const all = [...z.near, ...z.mid].filter((m) => !m.sp.img || m.sp.k !== k); if (all.length) stamp(c, all[0].sp, 0, 0, k); return all.length; }
 
-  window.World = { INK, Z, PLACES, V, buildZone, render, prewarm, helpers: { box, poly, disc, line, label, arch, shade } };
+  window.World = { billboard, wall, INK, Z, PLACES, V, buildZone, render, prewarm, helpers: { box, poly, disc, line, label, arch, shade } };
 })();

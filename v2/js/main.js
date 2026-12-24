@@ -20,9 +20,19 @@
     if (s.photos) { const d = el('div', 'snaps'); s.photos.forEach((p) => { const im = el('img'); im.src = `photos/${p}.webp`; im.loading = 'lazy'; im.alt = (C.photos.find((q) => q[0] === p) || [])[1] || ''; d.append(im); }); a.append(d); }
     if (s.note) a.append(el('p', 'body', s.note));
     if (s.link) a.append(link(s.link[0], s.link[1], 'more'));
-    if (s.actions) { const d = el('div', 'acts'); s.actions.forEach((x) => d.append(link(x[0], x[1]))); a.append(d); }
+    if (s.actions) { const d = el('div', 'acts'); s.actions.forEach((x) => { const m = x[1].match(/^(form|app):(.*)/); if (!m) return d.append(link(x[0], x[1])); const b = el('button', '', x[0]); b.type = 'button'; b.onclick = () => (m[1] === 'form' ? openForm(m[2]) : openApp(m[2])); d.append(b); }); a.append(d); }
     $('#cards').append(a); return a;
   });
+
+  /* ---------- pictures that hang along the road ---------- */
+  const PICS = {}, wanted = new Set([...Object.values(C.boards).flat().map((b) => b[0]), ...C.stops.flatMap((s) => s.art || [])]);
+  const pics = Promise.all([...wanted].map((n) => new Promise((ok) => { const im = PICS[n] = new Image(); im.onload = im.onerror = ok; im.src = `photos/${n}.webp`; })));
+  const boardArt = {};
+  function hang() {
+    Object.entries(C.boards).forEach(([place, list]) => { const night = [3, 4].includes(C.cities[C.stops.find((s) => s.place === place).city].art); boardArt[place] = list.map((b) => ({ sprite: W.billboard(PICS[b[0]], b[1], night), pic: b[0] })); });
+    C.stops.filter((s) => s.art).forEach((s) => { W.PLACES[s.place] = W.wall(s.art.map((n) => PICS[n])); });
+  }
+  let hung = []; // every picture in world coordinates, so a click can open it
 
   /* ---------- layout: lay the cities end to end, with a tunnel between each ---------- */
   function layout() {
@@ -32,17 +42,23 @@
     const dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(3.6e6 / (w * h)));
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
     k = s * dpr; vw = w / s; vh = h / s; gy = phoneView ? vh * 0.6 : 664; carX = vw * (phoneView ? 0.42 : 0.32);
-    zones = []; stops = []; tunnels = []; let x = 0;
+    zones = []; stops = []; tunnels = []; hung = []; let x = 0;
     const gap = phoneView ? 1050 : 1350, T = vw + 760;
     C.cities.forEach((ct, i) => {
       const mine = C.stops.filter((q) => q.city === i), start = i === 0, finish = i === C.cities.length - 1, wide = phoneView ? 420 : 620;
       // a vista is a gap in the street where a landmark shows: the gate and bridge before a stop, India Gate at the end
       let first = start ? carX + (phoneView ? 720 : 900) : 420 + carX, vista = null, at = 0, n = 0;
       if (ct.art === 3) { const v = 330 + vw * 0.5; first = v + wide / 2 + 260; vista = { x: v, w: wide, mid: v * 0.42 }; }
-      const local = mine.map((q) => { at = n++ ? at + gap + (q.place === 'bar' ? 900 : 0) : first; if (q.place === 'bar') vista = { x: at - 680, w: 780, mid: (at - 680) * 0.42 }; return { x: at, sprite: W.PLACES[q.place] }; });
+      // after each stop come its billboards, then the next stop
+      let edge = 0; const boards = [];
+      const local = mine.map((q) => { const half = W.PLACES[q.place].w / 2; at = n++ ? Math.max(at + gap, edge ? edge + half + 90 : 0) + (q.place === 'bar' ? 900 : 0) : first; edge = 0;
+        (boardArt[q.place] || []).forEach((b) => { const x0 = edge || at + half + (phoneView ? 120 : 260); boards.push({ x: x0 + b.sprite.w / 2, sprite: b.sprite, pic: b.pic }); edge = x0 + b.sprite.w + 110; });
+        if (q.place === 'bar') vista = { x: at - 680, w: 780, mid: (at - 680) * 0.42 }; return { x: at, sprite: W.PLACES[q.place], art: q.art }; });
       if (finish) { const off = phoneView ? 150 : 300; vista = { x: at + 130, w: 980, mid: (at - carX + vw / 2) * 0.42 + carX + off - vw / 2 }; }
-      const len = at + (finish ? vw : vw - carX + 50);
-      zones.push(Object.assign(W.buildZone(ct.art, len, local, vw, vista, start, finish), { x0: x }));
+      const len = Math.max(at + (finish ? vw : vw - carX + 50), edge + 40);
+      boards.forEach((b) => hung.push({ x: x + b.x, w: b.sprite.w, y0: -b.sprite.h, y1: -76, pic: b.pic }));
+      local.forEach((s) => (s.art || []).forEach((p, q) => hung.push({ x: x + s.x - 169 + q * 338, w: 322, y0: -276, y1: -30, pic: p })));
+      zones.push(Object.assign(W.buildZone(ct.art, len, local, vw, vista, start, finish, boards), { x0: x }));
       mine.forEach((q, n) => stops.push({ x: x + local[n].x, data: q }));
       x += len;
       if (i < C.cities.length - 1) { tunnels.push({ x, w: T, mid: x + T / 2, to: i + 1 }); x += T; }
@@ -80,7 +96,7 @@
       if (i !== active) { const y = -28 - p * 10; H.poly(c, [[X - 26, y - 34], [X + 26, y - 34], [X, y]], '#ffd63c', 5); } });
   }
   function frame(now) {
-    requestAnimationFrame(frame); if (document.hidden || $('#phone').open) { last = now; return; }
+    requestAnimationFrame(frame); if (document.hidden || $('#phone').open || $('#photo').open) { last = now; return; }
     step(Math.min(0.05, (now - last) / 1000 || 0.016)); last = now;
   }
   function step(dt) {
@@ -107,7 +123,7 @@
     const y = scrollY, title = $('#title'), out = clamp(y / (innerHeight * 0.75), 0, 1); title.style.setProperty('--out', out); title.classList.toggle('gone', out >= 1); document.body.classList.toggle('driving', out > 0.6);
     const s = L.s, i = s.stop, d = C.stops[i]; let card = -1, win = -1;
     if (s.type === 'stop') { if (!d.result || L.t < 0.7) card = i; else win = i; }
-    else { if (L.t > 0.9) card = i; if (i > 0 && L.t < 0.26 && C.stops[i - 1].result) win = i - 1; }
+    else { if (L.t > 0.9) card = i; if (i > 0 && L.t < (C.boards[C.stops[i - 1].place] ? 0.13 : 0.26) && C.stops[i - 1].result) win = i - 1; }
     active = card;
     const key = card + '/' + win; if (key !== shown) { shown = key; cards.forEach((c, n) => { c.classList.toggle('on', n === card); c.inert = n !== card; }); const p = $('#passed'); p.classList.toggle('on', win >= 0); if (win >= 0) { p.firstChild.textContent = C.stops[win].banner || 'Mission passed'; p.lastChild.textContent = C.stops[win].result; p.classList.toggle('live', !!C.stops[win].banner); } }
     if (card >= 0) { const t = s.type === 'stop' ? L.t : 0; cards[card].querySelectorAll('.goals li').forEach((li, n) => li.classList.toggle('ok', t > 0.12 + n * 0.14)); }
@@ -126,32 +142,54 @@
     if (auto) { auto.t += dt / auto.d; const t = clamp(auto.t, 0, 1), e = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2; scrollTo(0, auto.a + (auto.b - auto.a) * e); if (t >= 1) auto = null; }
     else if (keys.size) scrollBy(0, (keys.has('f') ? 1 : -1) * dt * 1500);
   }
-  function drive(y) { if (calm) return scrollTo(0, y); auto = { a: scrollY, b: y, t: 0, d: clamp(Math.abs(y - scrollY) / 900, 1, 4.2) }; }
+  function drive(y) { if (calm) return scrollTo(0, y); auto = { a: scrollY, b: y, t: 0, d: clamp(Math.abs(y - scrollY) / 800, 1, 6) }; }
   function jump(y) { auto = null; const f = $('#fade'); f.classList.add('on'); setTimeout(() => { scrollTo(0, y); cam = locate(y).cam; setTimeout(() => f.classList.remove('on'), 90); }, calm ? 0 : 260); }
   const next = () => { const q = stops.find((s) => s.y + (s.data.last ? 200 : DWELL * 0.55) > scrollY + 12); if (q) drive(q.y + (q.data.last ? 400 : DWELL * 0.55)); };
   $('#start').onclick = next; $('#next').onclick = next;
   ['wheel', 'touchstart'].forEach((e) => addEventListener(e, () => { auto = null; }, { passive: true }));
   const dir = (e) => (e.key === 'ArrowRight' || e.key === 'd' ? 'f' : e.key === 'ArrowLeft' || e.key === 'a' ? 'b' : '');
-  addEventListener('keydown', (e) => { if ($('#phone').open || e.metaKey || e.ctrlKey || e.altKey) return; const d = dir(e); if (d) { auto = null; keys.add(d); e.preventDefault(); } if (e.key === 'n') next(); if (e.key === 'h') horn(); });
+  addEventListener('keydown', (e) => { if ($('#phone').open || $('#photo').open || e.metaKey || e.ctrlKey || e.altKey) return; const d = dir(e); if (d) { auto = null; keys.add(d); e.preventDefault(); } if (e.key === 'n') next(); if (e.key === 'h') horn(); });
   addEventListener('keyup', (e) => keys.delete(dir(e))); addEventListener('blur', () => keys.clear());
   let audio; function horn() { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); const t = audio.currentTime, g = audio.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.09, t + 0.02); g.gain.setValueAtTime(0.09, t + 0.28); g.gain.linearRampToValueAtTime(0.0001, t + 0.36); g.connect(audio.destination); [392, 494].forEach((f) => { const o = audio.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.connect(g); o.start(t); o.stop(t + 0.4); }); }
   const onCar = (e) => { const s = innerWidth / vw, x = e.clientX / s, y = e.clientY / s - gy; return Math.abs(x - carX) < 140 && y > 55 && y < 185; };
-  canvas.addEventListener('click', (e) => { if (onCar(e)) { paint = (paint + 1) % PAINTS.length; horn(); } });
-  canvas.addEventListener('mousemove', (e) => { canvas.style.cursor = onCar(e) ? 'pointer' : ''; });
+  const onPic = (e) => { const s = innerWidth / vw, x = e.clientX / s + cam, y = e.clientY / s - gy; return hung.find((p) => Math.abs(x - p.x) < p.w / 2 && y > p.y0 && y < p.y1); };
+  const photo = $('#photo');
+  function enlarge(n) { const im = photo.querySelector('img'), t = (C.photos.find((p) => p[0] === n) || [])[1] || ''; auto = null; im.src = `photos/${n}.webp`; im.alt = t; photo.querySelector('figcaption').textContent = t; photo.showModal(); }
+  photo.addEventListener('click', () => photo.close());
+  canvas.addEventListener('click', (e) => { if (onCar(e)) { paint = (paint + 1) % PAINTS.length; horn(); } else { const p = onPic(e); if (p) enlarge(p.pic); } });
+  canvas.addEventListener('mousemove', (e) => { canvas.style.cursor = onCar(e) ? 'pointer' : onPic(e) ? 'zoom-in' : ''; });
 
   /* ---------- phone ---------- */
   const phone = $('#phone'), home = $('#home');
   const apps = {
-    Photos: () => { const g = el('div', 'grid'); C.photos.forEach((p) => { const b = el('button'), im = el('img'); b.type = 'button'; im.src = `photos/${p[0]}.webp`; im.alt = p[1]; b.append(im); b.onclick = () => { const f = el('figure'), big = im.cloneNode(); f.append(big, el('figcaption', '', p[1])); show('Photo', f, 'Photos'); }; g.append(b); }); return g; },
+    Photos: () => { const g = el('div', 'grid'); C.photos.forEach((p) => { const b = el('button'), im = el('img'); b.type = 'button'; im.src = `photos/${p[0]}.webp`; im.alt = p[1]; b.append(im); b.onclick = () => enlarge(p[0]); g.append(b); }); return g; },
     Radio: () => { const d = el('div', 'radio'); C.radio.forEach((r) => { d.append(el('h3', '', r[0])); const f = el('iframe'); f.src = 'https://open.spotify.com/embed/playlist/' + r[1]; f.title = r[0] + ' on Spotify'; f.allow = 'encrypted-media'; f.loading = 'lazy'; d.append(f); }); return d; },
-    Contacts: () => { const u = el('ul', 'people'); C.contact.forEach((c) => { const li = el('li'), a = link('', c[2]); a.append(el('strong', '', c[0]), el('span', '', c[1])); li.append(a); u.append(li); }); return u; },
+    Contact: (topic) => { const box = el('div'); box.append(contactForm(topic)); const u = el('ul', 'people'); C.contact.forEach((c) => { const li = el('li'), a = link('', c[2]); a.append(el('strong', '', c[0]), el('span', '', c[1])); li.append(a); u.append(li); }); box.append(u); return box; },
   };
-  let backTo = '';
-  function show(name, node, from) { $('#appName').textContent = name; $('#back').hidden = !from; backTo = from || ''; home.replaceChildren(node); home.scrollTop = 0; }
-  function menu() { const g = el('div', 'icons'); Object.keys(apps).forEach((n) => { const b = el('button', 'icon ' + n.toLowerCase(), n); b.type = 'button'; b.onclick = () => show(n, apps[n](), 'Phone'); g.append(b); }); g.append(link('Resume', 'resume.html', 'icon resume')); show('Phone', g); }
+  function show(name, node, from) { $('#appName').textContent = name; $('#back').hidden = !from; home.replaceChildren(node); home.scrollTop = 0; }
+  function menu() { const g = el('div', 'icons'); Object.keys(apps).forEach((n) => { const b = el('button', 'icon ' + n.toLowerCase(), n); b.type = 'button'; b.onclick = () => openApp(n); g.append(b); }); g.append(link('Resume', 'resume.html', 'icon resume')); show('Phone', g); }
   $('#phoneBtn').onclick = () => { auto = null; menu(); phone.showModal(); };
-  $('#contact').onclick = () => { auto = null; show('Contacts', apps.Contacts(), 'Phone'); phone.showModal(); };
-  $('#hang').onclick = () => phone.close(); $('#back').onclick = () => (backTo === 'Photos' ? show('Photos', apps.Photos(), 'Phone') : menu());
+  function openApp(n, arg) { auto = null; show(n, apps[n](arg), 'Phone'); if (!phone.open) phone.showModal(); }
+  function openForm(topic) { openApp('Contact', topic); home.querySelector('input').focus(); }
+  function contactForm(topic) {
+    const f = el('form', 'write'), field = (label, node, name) => { const l = el('label', '', label); node.name = name; node.required = true; l.append(node); f.append(l); return node; };
+    const name = field('Your name', el('input'), 'name'); name.autocomplete = 'name'; name.maxLength = 100;
+    const mail = field('Your email', el('input'), 'email'); mail.type = 'email'; mail.autocomplete = 'email';
+    const pick = field('What is it about?', el('select'), 'topic'); C.form.topics.forEach((t) => { const o = el('option', '', t); o.selected = t === topic; pick.append(o); });
+    const msg = field('Message', el('textarea'), 'message'); msg.rows = 4; msg.maxLength = 4000;
+    const trap = el('input', 'trap'); trap.name = 'website'; trap.tabIndex = -1; trap.autocomplete = 'off'; trap.setAttribute('aria-hidden', 'true');
+    const send = el('button', '', 'Send'), note = el('p', 'note'); note.setAttribute('role', 'status'); f.append(trap, send, note);
+    f.onsubmit = async (e) => {
+      e.preventDefault(); if (trap.value) return;
+      if (!C.form.endpoint) { note.textContent = 'This form is not connected yet, so nothing was sent.'; return; }
+      send.disabled = true; note.textContent = 'Sending...';
+      try { const r = await fetch(C.form.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ name: name.value, email: mail.value, topic: pick.value, message: msg.value }) }); if (!r.ok) throw new Error(r.status); f.reset(); note.textContent = 'Your message was sent, thank you!'; } catch (err) { note.textContent = 'Something went wrong. Please try again.'; }
+      send.disabled = false;
+    };
+    return f;
+  }
+  $('#contact').onclick = () => openForm();
+  $('#hang').onclick = () => phone.close(); $('#back').onclick = menu;
   phone.addEventListener('click', (e) => { if (e.target === phone) phone.close(); }); phone.addEventListener('close', () => home.replaceChildren());
 
   /* ---------- title panels: one still from each city ---------- */
@@ -161,7 +199,8 @@
       const own = Object.assign({}, z); W.render({ ctx: cv.getContext('2d'), W: cv.width, H: cv.height, k: kk, groundY: ground, zone: own, cam: s.x - z.x0 - pw / 2 + [0, 0, 40, -60, -60][i], vw: pw, time: 3 + i, car: i === 4 ? { x: pw * 0.5, paint: PAINTS[0], roll: 0 } : null }); });
   }
 
-  let timer; addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(() => { if (innerWidth === laidW && Math.abs(canvas.clientHeight - laidH) < 120) return; const at = total ? scrollY / total : 0; layout(); scrollTo(0, at * total); cam = locate(scrollY).cam; }, 150); });
-  window.__drive = { stops, step, locate, get total() { return total; }, get stopsNow() { return stops; }, DWELL };
-  document.fonts.load('40px Bungee').catch(() => {}).then(() => document.fonts.load('600 25px "Barlow Condensed"').catch(() => {})).then(() => { layout(); cam = locate(scrollY).cam; document.body.classList.add('ready'); requestAnimationFrame(frame); });
+  pics.then(() => { if (total) { hang(); layout(); } }); // slow connections: redraw once every picture is in
+  let timer; addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(() => { if (!total) return; if (innerWidth === laidW && Math.abs(canvas.clientHeight - laidH) < 120) return; const at = total ? scrollY / total : 0; layout(); scrollTo(0, at * total); cam = locate(scrollY).cam; }, 150); });
+  window.__drive = { stops, step, locate, get total() { return total; }, get stopsNow() { return stops; }, get hung() { return hung; }, get view() { return { cam, vw, gy, carX }; }, DWELL };
+  document.fonts.load('40px Bungee').catch(() => {}).then(() => document.fonts.load('600 25px "Barlow Condensed"').catch(() => {})).then(() => Promise.race([pics, new Promise((r) => setTimeout(r, 2500))])).then(() => { hang(); layout(); cam = locate(scrollY).cam; document.body.classList.add('ready'); requestAnimationFrame(frame); if (location.hash === '#contact') openForm(); });
 })();
