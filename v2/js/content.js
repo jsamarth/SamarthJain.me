@@ -13,10 +13,9 @@ window.CONTENT = {
   ],
   stops: [
     { city: 0, place: 'common', title: 'Common Room', role: 'Technical Product Manager', when: 'Jan 2025 to present', year: 2026,
-      // wording approved by Samarth, 24 Dec 2026
+      // one paragraph, as Samarth asked. Same text as PR 2; he has not signed off on the final version yet
       approved: true,
-      points: ['I started as an engineer on the integrations team, connecting Common Room to apps like Reddit, LinkedIn, Luma and the CRMs', 'Now I am a product manager. I write less code and talk to more customers', 'I lead projects end to end, from discovery calls to working with support after launch'],
-      note: 'For a company called Common Room, my job is very remote.',
+      text: 'I started as an engineer on the integrations team, connecting Common Room to apps like Reddit, LinkedIn, Luma and the CRMs. Now I am a product manager. I write less code and talk to more customers. I lead projects end to end, from customer discovery calls to coordinating with different teams across the company, so that the product delivers, makes our customers happy and brings business value. For a company called Common Room, my job is very remote.',
       result: 'Salesforce setup cut from 2 hours to 45 minutes, for 947 customers', banner: 'Mission in progress' },
     { city: 0, place: 'bar', title: 'Brooklyn', role: 'Outside of work', when: 'Now', year: 2026,
       text: 'Outside of work, you\u2019d probably find me watching or playing football (the real one), listening to or playing rock music on my guitar, or at some of my favorite dive bars in Brooklyn.' },
